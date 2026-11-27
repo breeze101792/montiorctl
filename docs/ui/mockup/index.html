@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>monitorctl — interface mockup</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#121820; --panel-2:#0e141a; --line:#222c36;
+    --fg:#e6edf3; --muted:#8b98a5; --dim:#5d6b78;
+    --green:#3fb950; --yellow:#d29922; --red:#f85149; --blue:#58a6ff;
+    --mono:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--sans);
+       -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1020px;margin:0 auto;padding:56px 24px 96px}
+  header{border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:40px}
+  h1{font-size:30px;line-height:1.2;margin:0 0 10px;letter-spacing:-.02em}
+  h1 code{font-family:var(--mono);font-size:29px;color:var(--blue)}
+  .sub{color:var(--muted);margin:0;max-width:70ch}
+  h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);
+     margin:48px 0 18px;font-weight:600}
+  .grid{display:grid;gap:20px}
+  @media(min-width:860px){.grid.two{grid-template-columns:1fr 1fr}}
+  .term{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+        overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,.03) inset}
+  .bar{display:flex;align-items:center;gap:8px;padding:9px 13px;
+       background:var(--panel-2);border-bottom:1px solid var(--line)}
+  .dot{width:10px;height:10px;border-radius:50%;background:#2c3742}
+  .bar .name{margin-left:8px;font:12px var(--mono);color:var(--dim)}
+  .bar .code{margin-left:auto;font:11px var(--mono);letter-spacing:.05em;
+             padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .code.ok{color:var(--green);border-color:rgba(63,185,80,.35);background:rgba(63,185,80,.08)}
+  .code.warn{color:var(--yellow);border-color:rgba(210,153,34,.35);background:rgba(210,153,34,.08)}
+  .code.bad{color:var(--red);border-color:rgba(248,81,73,.35);background:rgba(248,81,73,.08)}
+  pre{margin:0;padding:16px 18px 20px;font:13.5px/1.75 var(--mono);
+      white-space:pre-wrap;word-break:break-word}
+  .p{color:var(--dim);user-select:none}
+  .cmd{color:var(--fg)}
+  .out{color:var(--fg)}
+  .ok{color:var(--green)}
+  .warn{color:var(--yellow)}
+  .bad{color:var(--red)}
+  .muted{color:var(--muted)}
+  .dim{color:var(--dim)}
+  .note{color:var(--muted);font-size:13.5px;margin:12px 0 0}
+  .note code{font-family:var(--mono);color:var(--fg);font-size:12.5px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);
+        vertical-align:top}
+  th{color:var(--dim);font-weight:600;font-size:11.5px;letter-spacing:.08em;
+     text-transform:uppercase}
+  td code,th code{font-family:var(--mono);font-size:12.5px;color:var(--fg)}
+  td.k{color:var(--muted);white-space:nowrap}
+  .pill{font:11.5px var(--mono);padding:1px 7px;border-radius:999px;
+        border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .sw{flex:1 1 160px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;
+      background:var(--panel)}
+  .sw .hex{font:12px var(--mono);color:var(--dim)}
+  .sw .lbl{font-size:13px;margin-bottom:6px}
+  .chip{display:inline-block;width:12px;height:12px;border-radius:3px;
+        margin-right:8px;vertical-align:-1px}
+  pre.frame{font-size:11.5px;line-height:1.35;white-space:pre;overflow-x:auto;
+            padding:18px;color:var(--fg)}
+  pre.frame b{color:var(--green);font-weight:400}
+  .frames{display:grid;gap:16px}
+  @media(min-width:1100px){.frames{grid-template-columns:1fr}}
+  footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);
+         color:var(--dim);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1><code>monitorctl</code> — interface mockup</h1>
+  <p class="sub">One command, one line of output, one exit code. Terminal first:
+  the tool is used from a keybind and from scripts, so the reference below is the
+  rendered text, not a screen. Values and phrasing match
+  <code>docs/ui/cli.md</code>.</p>
+</header>
+
+<h2>Switch — the primary action</h2>
+<div class="grid two">
+
+  <div class="term">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="name">keybind → shell</span><span class="code ok">exit 0</span></div>
+<pre><span class="p">$ </span><span class="cmd">monitorctl switch tb</span>
+<span class="out">switched to tb (0x19)</span></pre>
+  </div>
+
+  <div class="term">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="name">already there</span><span class="code ok">exit 0</span></div>
+<pre><span class="p">$ </span><span class="cmd">monitorctl switch tb</span>
+<span class="out">already on tb (0x19)</span></pre>
+  </div>
+
+  <div class="term">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="name">OSD override</span><span class="code warn">exit 9</span></div>
+<pre><span class="p">$ </span><span class="cmd">monitorctl switch tb</span>
+<span class="warn">monitor shows hdmi (0x11), requested tb (0x19)</span></pre>
+  </div>
+
+  <div class="term">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="name">write landed, link noisy</span><span class="code warn">exit 10</span></div>
+<pre><span class="p">$ </span><span class="cmd">monitorctl switch dp</span>
+<span class="warn">write sent; could not verify: no reply to VCP 0x60</span></pre>
+  </div>
+
+</div>
+<p class="note">Exit 10 is not failure. The write may have landed, so the panel may
+already be correct. Re-running is safe: the pre-read turns it into a no-op.</p>
+
+<h2>Power off — the end of the day</h2>
+<div class="grid two">
+
+  <div class="term">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="name">off, read back</span><span class="code ok">exit 0</span></div>
+<pre><span class="p">$ </span><span class="cmd">monitorctl off</span>
+<span class="out">powered off (0x04)</span></pre>
+  </div>
+
+  <div class="term">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="name">off, panel went silent</span><span class="code ok">exit 0</span></div>
+<pre><span class="p">$ </span><span class="cmd">monitorctl off</span>
+<span class="out">powered off (0x04); sent, not verified</span></pre>
+  </div>
+
+  <div class="term">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="name">standby</span><span class="code ok">exit 0</span></div>
+<pre><span class="p">$ </span><span class="cmd">monitorctl off --standby</span>
+<span class="out">on standby (0x02)</span></pre>
+  </div>
+
+</div>
+<p class="note">Silence after an acknowledged Off write is expected, so it is
+success with <code>power.verified:false</code>, not exit 10 (ADR-0008). Standby
+keeps DDC/CI alive, so silence there is exit 10.</p>
+
+<h2>Status — the script surface</h2>
+<div class="grid two">
+
+  <div class="term">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="name">human</span><span class="code ok">exit 0</span></div>
+<pre><span class="p">$ </span><span class="cmd">monitorctl status</span>
+<span class="out">dp (0x0f)</span>
+
+<span class="p">$ </span><span class="cmd">monitorctl status</span>
+<span class="out">unknown (0x12)</span></pre>
+  </div>
+
+  <div class="term">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="name">status bar</span><span class="code ok">exit 0</span></div>
+<pre><span class="p">$ </span><span class="cmd">monitorctl status --json</span>
+<span class="dim">{</span>"ok": true, "command": "status", "outcome": "success",
+"monitor": {"mfg": "DEL", "model": "DELL U2725QE",
+            "serial": "6GBQPF4", "bus": "/dev/i2c-5",
+            "connector": "card1-DP-1"},
+"observed": {"name": "dp", "vcp": 15}, "changed": false,
+"error": null<span class="dim">}</span>
+
+<span class="p">$ </span><span class="cmd">jq -r '.observed.name'</span>  <span class="dim"># dp</span></pre>
+  </div>
+
+</div>
+
+<h2>Discovery — the first diagnostic</h2>
+<div class="term">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="name">two displays attached</span><span class="code ok">exit 0</span></div>
+<pre><span class="p">$ </span><span class="cmd">monitorctl detect</span>
+<span class="ok">*</span> 1  DEL:DELL U2725QE:6GBQPF4  bus /dev/i2c-5  card1-DP-1
+<span class="dim">-</span> 2  DEL:DELL P2419H:8H2XK33   bus /dev/i2c-9  card1-HDMI-A-1</pre>
+</div>
+<p class="note">The <code>*</code> is the configured target. The bus number is
+discovered every run and never stored; it moves with GPU enumeration.</p>
+
+<h2>Failures — distinct, not silent</h2>
+<div class="grid two">
+
+  <div class="term">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="name">no permission</span><span class="code bad">exit 6</span></div>
+<pre><span class="p">$ </span><span class="cmd">monitorctl switch tb</span>
+<span class="bad">monitorctl: permission denied on the i2c device</span>
+<span class="muted">add the user to group i2c, check the udev rule, re-login</span></pre>
+  </div>
+
+  <div class="term">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="name">usage</span><span class="code bad">exit 2</span></div>
+<pre><span class="p">$ </span><span class="cmd">monitorctl switch display</span>
+<span class="bad">monitorctl: unknown input 'display'</span>
+<span class="muted">inputs: dp (0x0f)  hdmi (0x11)  tb (0x19)</span></pre>
+  </div>
+
+</div>
+<p class="note">Exit 2 writes nothing to stdout, so a script never has to tell
+usage text from a result. Every other failure still emits its JSON object.</p>
+
+<h2>Keybind — where it is used</h2>
+<div class="term">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="name">~/.config/sway/config</span><span class="code">no exit</span></div>
+<pre><span class="dim"># the panel blanks for about a second while it re-trains the link</span>
+bindsym $mod+Shift+F1 exec <span class="cmd">monitorctl switch tb</span>
+bindsym $mod+Shift+F2 exec <span class="cmd">monitorctl switch dp</span></pre>
+</div>
+
+<h2>TUI — the interactive page</h2>
+<p class="note">80 × 20. Five pages, keyboard driven, redrawn on a 100 ms tick.
+Row 2 carries the identity on the left and the badge on the right; the footer
+line carries the key hint only, right-aligned to the last inner column. No page
+indicator is drawn: a page is identified by its body, and the menu page is a page
+in its own right. The 13 frames below are the golden-test
+reference for <code>view.render()</code>, in this order: input ready, the menu
+page with the cursor on input, confirm, busy, rejected, indeterminate, no
+monitor, panel off, info, info loading, settings, settings edited, help. See
+<code>docs/ui/tui.md</code>.</p>
+
+<div class="frames">
+
+<div class="term">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="name">INPUT — ready, cursor on HDMI, DP on screen</span><span class="code ok">[ok]</span></div>
+<pre class="frame">┌ monitorctl ──────────────────────────────────────────────────────────────────┐
+│ Dell U2725QE · 6GBQPF4                                                  [ok] │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  INPUT                                                                       │
+│                                                                              │
+│     DP   DisplayPort-1   0x0f   active, this desktop   ●                     │
+│   ▸ HDMI HDMI-1          0x11   no host                                      │
+│     TB4  Thunderbolt 4   0x19   the other PC                                 │
+│                                                                              │
+│  LAST   switched to tb (0x19)                                      11:42:07  │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                m menu  enter switch  o off  a auto:on  q quit│
+└──────────────────────────────────────────────────────────────────────────────┘</pre>
+</div>
+
+<div class="term">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="name">MENU — the menu page, cursor on input</span><span class="code ok">[ok]</span></div>
+<pre class="frame">┌ monitorctl ──────────────────────────────────────────────────────────────────┐
+│ Dell U2725QE · 6GBQPF4                                                  [ok] │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  MENU                                                                        │
+│                                                                              │
+│   ▸ input                                                                    │
+│     info                                                                     │
+│     settings                                                                 │
+│     help                                                                     │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                      j/k move  enter open  esc/m back  q quit│
+└──────────────────────────────────────────────────────────────────────────────┘</pre>
+</div>
+
+<div class="term">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="name">INPUT — power-off confirm, nothing written yet</span><span class="code ok">[ok]</span></div>
+<pre class="frame">┌ monitorctl ──────────────────────────────────────────────────────────────────┐
+│ Dell U2725QE · 6GBQPF4                                                  [ok] │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  INPUT                                                                       │
+│                                                                              │
+│     DP   DisplayPort-1   0x0f   active, this desktop   ●                     │
+│   ▸ HDMI HDMI-1          0x11   no host                                      │
+│     TB4  Thunderbolt 4   0x19   the other PC                                 │
+│                                                                              │
+│  LAST   power off the panel?  y confirm; any other key cancels               │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                              y confirm  any other key cancels│
+└──────────────────────────────────────────────────────────────────────────────┘</pre>
+</div>
+
+<div class="term">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="name">INPUT — a switch is in flight, keys shrink to quit</span><span class="code warn">[..]/[!]/[?]</span></div>
+<pre class="frame">┌ monitorctl ──────────────────────────────────────────────────────────────────┐
+│ Dell U2725QE · 6GBQPF4                                                  [..] │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  INPUT                                                                       │
+│                                                                              │
+│     DP   DisplayPort-1   0x0f   active, this desktop   ●                     │
+│     HDMI HDMI-1          0x11   no host                                      │
+│   ▸ TB4  Thunderbolt 4   0x19   the other PC                                 │
+│                                                                              │
+│  LAST   switching to tb…                                           11:42:07  │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                        q quit│
+└──────────────────────────────────────────────────────────────────────────────┘</pre>
+</div>
+
+<div class="term">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="name">INPUT — the panel refused, the mark moved</span><span class="code warn">[..]/[!]/[?]</span></div>
+<pre class="frame">┌ monitorctl ──────────────────────────────────────────────────────────────────┐
+│ Dell U2725QE · 6GBQPF4                                                   [!] │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  INPUT                                                                       │
+│                                                                              │
+│     DP   DisplayPort-1   0x0f   active, this desktop                         │
+│     HDMI HDMI-1          0x11   no host                ●                     │
+│   ▸ TB4  Thunderbolt 4   0x19   the other PC                                 │
+│                                                                              │
+│  LAST   monitor shows hdmi (0x11), requested tb (0x19)             11:42:07  │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                m menu  enter switch  o off  a auto:on  q quit│
+└──────────────────────────────────────────────────────────────────────────────┘</pre>
+</div>
+
+<div class="term">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="name">INPUT — write sent, no read came back</span><span class="code warn">[..]/[!]/[?]</span></div>
+<pre class="frame">┌ monitorctl ──────────────────────────────────────────────────────────────────┐
+│ Dell U2725QE · 6GBQPF4                                                   [?] │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  INPUT                                                                       │
+│                                                                              │
+│   ▸ DP   DisplayPort-1   0x0f   active, this desktop                         │
+│     HDMI HDMI-1          0x11   no host                                      │
+│     TB4  Thunderbolt 4   0x19   the other PC                                 │
+│                                                                              │
+│  LAST   write sent; could not verify                               11:42:07  │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                m menu  enter switch  o off  a auto:on  q quit│
+└──────────────────────────────────────────────────────────────────────────────┘</pre>
+</div>
+
+<div class="term">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="name">INPUT — the list is replaced by the remedy</span><span class="code bad">[x]</span></div>
+<pre class="frame">┌ monitorctl ──────────────────────────────────────────────────────────────────┐
+│ Dell U2725QE · 6GBQPF4                                                   [x] │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  no display answered on any DDC bus                                          │
+│                                                                              │
+│  check the cable and power, or run:  monitorctl detect                       │
+│                                                                              │
+│  a panel asleep on the other host needs the OSD joystick                     │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                       m menu  r retry  q quit│
+└──────────────────────────────────────────────────────────────────────────────┘</pre>
+</div>
+
+<div class="term">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="name">PANEL OFF — the panel is dark, polling stopped</span><span class="code">[off]/[?]</span></div>
+<pre class="frame">┌ monitorctl ──────────────────────────────────────────────────────────────────┐
+│ Dell U2725QE · 6GBQPF4                                                 [off] │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  panel off                                                                   │
+│                                                                              │
+│  press r to reconnect; the monitor's power button turns it back on           │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                           r reconnect  q quit│
+└──────────────────────────────────────────────────────────────────────────────┘</pre>
+</div>
+
+<div class="term">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="name">INFO — panel, link and feature bundle</span><span class="code ok">[ok]</span></div>
+<pre class="frame">┌ monitorctl ──────────────────────────────────────────────────────────────────┐
+│ Dell U2725QE · 6GBQPF4                                                  [ok] │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  PANEL                                                                       │
+│   manufacturer  DEL            product   0x4363                              │
+│   made          2026, week 11  EDID      1.4                                 │
+│   size          60 x 34 cm      MCCS      2.1                                │
+│                                                                              │
+│  LINK                                                                        │
+│   connector     card1-DP-1     bus       /dev/i2c-5                          │
+│   status        connected      dpms      On                                  │
+│   preferred     3840x2160      features  44                                  │
+│                                                                              │
+│  FEATURES                                                                    │
+│   brightness    100 / 100      contrast  75 / 100                            │
+│   volume        50 / 100       power     On                                  │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                     m menu  r refresh  q quit│
+└──────────────────────────────────────────────────────────────────────────────┘</pre>
+</div>
+
+<div class="term">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="name">INFO — first visit, fetched on the worker</span><span class="code warn">[..]/[!]/[?]</span></div>
+<pre class="frame">┌ monitorctl ──────────────────────────────────────────────────────────────────┐
+│ Dell U2725QE · 6GBQPF4                                                  [..] │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  reading panel and features…                                                 │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                        q quit│
+└──────────────────────────────────────────────────────────────────────────────┘</pre>
+</div>
+
+<div class="term">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="name">SETTINGS — no pending changes</span><span class="code ok">[ok]</span></div>
+<pre class="frame">┌ monitorctl ──────────────────────────────────────────────────────────────────┐
+│ Dell U2725QE · 6GBQPF4                                                  [ok] │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  SETTINGS                                                                    │
+│                                                                              │
+│   ▸ brightness    14 / 100                                                   │
+│     contrast      75 / 100                                                   │
+│     volume        50 / 100                                                   │
+│                                                                              │
+│  LAST   no pending changes                                         11:42:07  │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                 m menu  j/k row  h/l set  enter apply  q quit│
+└──────────────────────────────────────────────────────────────────────────────┘</pre>
+</div>
+
+<div class="term">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="name">SETTINGS — two pending edits, enter applies</span><span class="code ok">[ok]</span></div>
+<pre class="frame">┌ monitorctl ──────────────────────────────────────────────────────────────────┐
+│ Dell U2725QE · 6GBQPF4                                                  [ok] │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  SETTINGS                                                                    │
+│                                                                              │
+│   ▸ brightness    20 / 100   was 14                                          │
+│     contrast      75 / 100                                                   │
+│     volume        55 / 100   was 50                                          │
+│                                                                              │
+│  LAST   2 pending changes                                          11:42:07  │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                 m menu  j/k row  h/l set  enter apply  q quit│
+└──────────────────────────────────────────────────────────────────────────────┘</pre>
+</div>
+
+<div class="term">
+  <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="name">HELP — the key page, opened from the menu page</span><span class="code ok">[ok]</span></div>
+<pre class="frame">┌ monitorctl ──────────────────────────────────────────────────────────────────┐
+│ Dell U2725QE · 6GBQPF4                                                  [ok] │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  HELP                                                                        │
+│                                                                              │
+│   j / down        move down            r         refresh now                 │
+│   k / up          move up              a         auto refresh on/off         │
+│   enter           switch to selection  m         open page menu              │
+│   o               power off panel      y         confirm off prompt          │
+│   h / l           adjust a setting     esc       back                        │
+│   ?               open this page       q         quit                        │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+│                                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│                                                      m menu  esc back  q quit│
+└──────────────────────────────────────────────────────────────────────────────┘</pre>
+</div>
+</div>
+
+<h2>Exit codes — the whole vocabulary</h2>
+<table>
+  <thead><tr><th>Code</th><th>Meaning</th><th>What a script does</th></tr></thead>
+  <tbody>
+    <tr><td class="k"><span class="pill" style="color:var(--green)">0</span></td><td>target reached — input switched, already there, or power mode set</td><td>done; for <code>off</code>, check <code>power.verified</code></td></tr>
+    <tr><td class="k"><span class="pill">2</span></td><td>usage error; nothing on stdout</td><td>fix the call</td></tr>
+    <tr><td class="k"><span class="pill">3</span></td><td>no matching monitor answered</td><td>check power or cable, or use the OSD</td></tr>
+    <tr><td class="k"><span class="pill">4</span></td><td>more than one display matches</td><td>pass <code>--serial</code></td></tr>
+    <tr><td class="k"><span class="pill">5</span></td><td>ddcutil missing or not 3.x</td><td>install or unpin</td></tr>
+    <tr><td class="k"><span class="pill">6</span></td><td>permission denied on the i2c device</td><td>fix group or udev, re-login</td></tr>
+    <tr><td class="k"><span class="pill">7</span></td><td>busy — lock timeout or bus contention</td><td>retry later</td></tr>
+    <tr><td class="k"><span class="pill">8</span></td><td>failed before the target changed — read failed, write refused, or unsupported</td><td>wake the monitor, retry</td></tr>
+    <tr><td class="k"><span class="pill" style="color:var(--yellow)">9</span></td><td>rejected — the read-back shows another value</td><td>check the OSD, host power, or panel support</td></tr>
+    <tr><td class="k"><span class="pill" style="color:var(--yellow)">10</span></td><td>indeterminate — write sent, no usable evidence</td><td>re-run the same command; for <code>off</code>, a re-run may exit 3/8 when the panel is already off</td></tr>
+  </tbody>
+</table>
+<p class="note">An acknowledged <code>off</code> write followed by silence is
+exit 0 with <code>power.verified:false</code>. It is the only success without a
+matching read-back (ADR-0008).</p>
+
+<h2>Tokens</h2>
+<div class="swatches">
+  <div class="sw"><div class="lbl"><span class="chip" style="background:var(--green)"></span>success</div><div class="hex">#3fb950</div></div>
+  <div class="sw"><div class="lbl"><span class="chip" style="background:var(--yellow)"></span>uncertain</div><div class="hex">#d29922</div></div>
+  <div class="sw"><div class="lbl"><span class="chip" style="background:var(--red)"></span>error</div><div class="hex">#f85149</div></div>
+  <div class="sw"><div class="lbl"><span class="chip" style="background:var(--blue)"></span>accent</div><div class="hex">#58a6ff</div></div>
+  <div class="sw"><div class="lbl"><span class="chip" style="background:var(--muted)"></span>muted</div><div class="hex">#8b98a5</div></div>
+  <div class="sw"><div class="lbl"><span class="chip" style="background:var(--panel);border:1px solid var(--line)"></span>panel</div><div class="hex">#121820</div></div>
+</div>
+<p class="note">Colour exists only in this document. The tool itself emits no
+escape sequences, so piped output stays clean.</p>
+
+<footer>
+  Reference mockup for <code>docs/ui/cli.md</code> (UI-CLI-001) and
+  <code>docs/ui/tui.md</code> (UI-TUI-001) ·
+  contract: <code>docs/contracts/cli.md</code>, <code>docs/contracts/schemas.md</code> ·
+  implementation follows this file, not the reverse.
+</footer>
+
+</div>
+</body>
+</html>
